@@ -1,6 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+// ── Legacy IO hook — still used by ScoreRing / CategoryBars ──────────────────
 
 interface RevealOptions {
   threshold?: number;
@@ -32,6 +40,8 @@ export function useReveal(options: RevealOptions = {}): [React.RefObject<HTMLDiv
   return [ref, visible];
 }
 
+// ── GSAP Reveal ───────────────────────────────────────────────────────────────
+
 interface RevealProps {
   children: React.ReactNode;
   delay?: number;
@@ -42,19 +52,49 @@ interface RevealProps {
   [key: string]: unknown;
 }
 
-export function Reveal({ children, delay = 0, y = 24, as: Tag = 'div', className = '', style = {}, ...props }: RevealProps) {
-  const [ref, visible] = useReveal();
+export function Reveal({
+  children,
+  delay = 0,
+  y = 32,
+  as: Tag = 'div',
+  className = '',
+  style = {},
+  ...props
+}: RevealProps) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ref = useRef<any>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    gsap.set(el, { opacity: 0, y, scale: 0.97 });
+
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.9,
+          delay: delay / 1000,
+          ease: 'power3.out',
+          clearProps: 'scale',
+        });
+      },
+    });
+
+    return () => st.kill();
+  }, [delay, y]);
+
   return (
     <Tag
       ref={ref}
       className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0) scale(1)' : `translateY(${y}px) scale(0.985)`,
-        transition: `opacity 0.9s cubic-bezier(.2,.8,.2,1) ${delay}ms, transform 0.9s cubic-bezier(.2,.8,.2,1) ${delay}ms`,
-        willChange: 'opacity, transform',
-        ...style,
-      }}
+      style={{ opacity: 0, willChange: 'opacity, transform', ...style }}
       {...props}
     >
       {children}
@@ -62,35 +102,42 @@ export function Reveal({ children, delay = 0, y = 24, as: Tag = 'div', className
   );
 }
 
+// ── GSAP Parallax (scrub) ────────────────────────────────────────────────────
+
 export function useParallax(speed = 0.15): React.RefObject<HTMLDivElement> {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (!ref.current) return;
-    let raf = 0;
-    const update = () => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const offset = (window.innerHeight / 2 - center) * speed;
-      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-      raf = 0;
-    };
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const section = el.closest('section') ?? el.parentElement ?? el;
+
+    const tween = gsap.fromTo(
+      el,
+      { y: speed * 80 },
+      {
+        y: speed * -80,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1.5,
+        },
+      }
+    );
+
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      tween.kill();
+      (tween as gsap.core.Tween).scrollTrigger?.kill();
     };
   }, [speed]);
+
   return ref;
 }
+
+// ── useTilt ───────────────────────────────────────────────────────────────────
 
 export function useTilt(max = 6): React.RefObject<HTMLDivElement> {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -116,6 +163,8 @@ export function useTilt(max = 6): React.RefObject<HTMLDivElement> {
   }, [max]);
   return ref;
 }
+
+// ── useCountUp ────────────────────────────────────────────────────────────────
 
 export function useCountUp(
   target: number,
