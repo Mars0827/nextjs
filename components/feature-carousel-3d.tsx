@@ -219,8 +219,8 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-const CARD_W = 3.2;
-const CARD_H = 2.0; // 640/400 aspect ratio
+const CARD_W = 3.6;
+const CARD_H = 2.25; // 640/400 aspect ratio
 const CARD_RADIUS = 0.15;
 
 export function FeatureCarousel3D({ features }: Props) {
@@ -241,7 +241,7 @@ export function FeatureCarousel3D({ features }: Props) {
     if (!mount) return;
 
     const W = mount.clientWidth;
-    const H = Math.min(560, Math.max(380, W * 0.5));
+    const H = Math.min(460, Math.max(320, W * 0.42));
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -250,8 +250,8 @@ export function FeatureCarousel3D({ features }: Props) {
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
-    camera.position.set(0, 0, 11);
+    const camera = new THREE.PerspectiveCamera(46, W / H, 0.1, 100);
+    camera.position.set(0, 0, 9.5);
 
     // Lights
     scene.add(new THREE.AmbientLight(0xffffff, 1.4));
@@ -427,7 +427,7 @@ export function FeatureCarousel3D({ features }: Props) {
 
     const onResize = () => {
       const w = mount.clientWidth;
-      const h = Math.min(560, Math.max(380, w * 0.5));
+      const h = Math.min(460, Math.max(320, w * 0.42));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);

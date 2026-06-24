@@ -533,13 +533,13 @@ h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 500; }
 }
 .features-head-top {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 .features-subtitle {
   text-align: center;
   font-size: clamp(13px, 1vw, 15px);
   color: var(--text-mute);
-  margin: 16px auto 0;
+  margin: 10px auto 0;
   letter-spacing: 0.02em;
   max-width: 48ch;
 }
@@ -566,7 +566,7 @@ h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 500; }
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .fc3-btn {
@@ -605,7 +605,7 @@ h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 500; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: 14px;
+  margin-top: 8px;
   font-size: 12px;
   color: var(--text-mute);
   letter-spacing: 0.04em;
